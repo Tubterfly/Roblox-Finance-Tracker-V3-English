@@ -1,0 +1,99 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap');
+
+:root {
+  --bg-app: #050505;
+  --bg-panel: rgba(20, 20, 25, 0.6);
+  --border-color: rgba(255, 255, 255, 0.08);
+  --primary: #6366f1; /* Indigo */
+  --accent: #10b981;  /* Emerald */
+  --text-main: #ffffff;
+  --text-muted: #9ca3af;
+}
+
+/* YENİ FİX: Tüm elementlerde layout kaymalarını ve genişlik taşmalarını engeller */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+/* YENİ FİX: Sayfa içi yönlendirmelerde ve genel yapıda yumuşak kaydırma */
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  font-family: 'Inter', sans-serif;
+  background-color: var(--bg-app);
+  color: var(--text-main);
+  overflow: hidden;
+  
+  /* YENİ FİX: Metin renderlamasını optimize eder, fontların pürüzsüz ve Premium görünmesini sağlar */
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  
+  /* Premium Arka Plan Işığı */
+  background-image: 
+    radial-gradient(circle at 15% 50%, rgba(99, 102, 241, 0.08) 0%, transparent 25%),
+    radial-gradient(circle at 85% 30%, rgba(16, 185, 129, 0.05) 0%, transparent 25%);
+    
+  /* YENİ EKLENTİ: Arka plan ışıklarına çok yavaş ve şık bir ortam nefesi (ambient pulse) efekti */
+  animation: ambientLightPulse 12s ease-in-out infinite alternate;
+}
+
+/* YENİ EKLENTİ: Arka plan ışığı animasyon keyframeleri */
+@keyframes ambientLightPulse {
+  0% { opacity: 0.8; background-size: 100% 100%; }
+  100% { opacity: 1; background-size: 110% 110%; }
+}
+
+/* Scrollbar Gizleme (Sadece işlev kalsın) */
+::-webkit-scrollbar { 
+  width: 6px; 
+  height: 6px; /* YENİ FİX: Yatay kaydırma durumları için eksik olan height parametresi eklendi */ 
+}
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { 
+  background: rgba(255, 255, 255, 0.1); 
+  border-radius: 10px; 
+  /* YENİ EKLENTİ: Scrollbar etkileşiminde (hover) aniden değil, yumuşak renk geçişi */
+  transition: background-color 0.3s ease; 
+}
+::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.2); }
+
+/* Drag Region */
+.title-drag-region {
+  -webkit-app-region: drag;
+  position: fixed; top: 0; left: 0; right: 0; height: 32px; z-index: 9999;
+}
+.no-drag { -webkit-app-region: no-drag; }
+
+/* Glass Panel Efekti */
+.glass {
+  background: var(--bg-panel);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--border-color);
+  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+  /* YENİ EKLENTİ: Glass paneller için boyut, renk veya hover değişimlerinde pürüzsüz akıcılık */
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* input ve button reset */
+input, button { 
+  outline: none; 
+  font-family: 'Inter', sans-serif; 
+  /* YENİ EKLENTİ: Focus, hover ve active durumları için temel akıcılık animasyonu */
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* YENİ FİX: Inputlara tıklandığında gelen varsayılan browser çizgisini iptal edip şık bir glow efekti ekler */
+input:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.2);
+}
+
+/* YENİ EKLENTİ: Butonlara tıklanınca içeri çökme (Tactile feedback) hissi vererek tokluğu artırır */
+button:active:not(:disabled) {
+  transform: scale(0.97);
+}
