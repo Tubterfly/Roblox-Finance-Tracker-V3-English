@@ -1,13 +1,13 @@
 // src/renderer/src/utils.ts
 
-// Tarih Formatlayıcı (TR)
+// Date formatter
 export const formatDate = (dateInput: string | number | Date): string => {
   try {
     const date = new Date(dateInput);
-    // YENİ FİX: Geçersiz tarih koruması (Invalid Date Crash Fix)
+    // Guard against invalid date input
     if (isNaN(date.getTime())) return '-';
     
-    return new Intl.DateTimeFormat('tr-TR', { 
+    return new Intl.DateTimeFormat('en-US', { 
       timeZone: 'Europe/Istanbul', 
       month: 'short', 
       day: 'numeric' 
@@ -17,14 +17,14 @@ export const formatDate = (dateInput: string | number | Date): string => {
   }
 };
 
-// Saat Formatlayıcı (TR)
+// Time formatter
 export const formatTime = (dateInput: string | number | Date): string => {
   try {
     const date = new Date(dateInput);
-    // YENİ FİX: Geçersiz saat koruması (Invalid Date Crash Fix)
+    // Guard against invalid time input
     if (isNaN(date.getTime())) return '-';
 
-    return new Intl.DateTimeFormat('tr-TR', { 
+    return new Intl.DateTimeFormat('en-GB', { 
       timeZone: 'Europe/Istanbul', 
       hour: '2-digit', 
       minute: '2-digit', 
@@ -35,31 +35,31 @@ export const formatTime = (dateInput: string | number | Date): string => {
   }
 };
 
-// Para Formatlayıcı (Binlik ayraçlı)
+// Currency number formatter
 export const formatCurrency = (amount: number): string => {
   try {
-    // YENİ FİX: amount undefined/NaN ise çökmeyi önle
+    // Prevent crashes on undefined or NaN values
     const safeAmount = Number(amount) || 0;
-    return new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 0 }).format(safeAmount);
+    return new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 }).format(safeAmount);
   } catch (error) {
     return '0';
   }
 };
 
-// TL Dönüştürücü ve Formatlayıcı
+// TRY conversion and formatter
 export const formatTRY = (robux: number, rate: number): string => {
   try {
-    // YENİ FİX: robux veya rate bozuksa NaN dönmesini ve çökmeyi önle
+    // Prevent NaN output when either input is invalid
     const safeRobux = Number(robux) || 0;
     const safeRate = Number(rate) || 0;
     const value = safeRobux * safeRate;
     
-    return new Intl.NumberFormat('tr-TR', { 
+    return new Intl.NumberFormat('en-US', { 
       style: 'currency', 
       currency: 'TRY',
       minimumFractionDigits: 2
     }).format(value);
   } catch (error) {
-    return '₺0,00';
+    return 'TRY 0.00';
   }
 };

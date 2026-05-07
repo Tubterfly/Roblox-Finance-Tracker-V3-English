@@ -2,6 +2,8 @@ import React, { useState, useEffect } from 'react'
 
 import Dashboard from './components/Dashboard'
 import Sidebar from './components/Sidebar'
+import Products from './components/Products'
+import AgentDashboard from './components/AgentDashboard'
 import { Shield, Key, Loader2, ChevronRight, AlertCircle } from 'lucide-react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useRobloxData } from './hooks/useRobloxData'
@@ -25,17 +27,32 @@ function App(): React.JSX.Element {
   } = useRobloxData()
 
   const [shake, setShake] = useState(0)
+  
+  // Current page state, extended with the agents tab
+  const [activeTab, setActiveTab] = useState<'dashboard' | 'products' | 'agents'>('dashboard')
 
   useEffect(() => {
     if (error) setShake(prev => prev + 1)
   }, [error])
 
-  // ✅ YENİ: Enter ile giriş
+  // Submit the form with Enter
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'Enter' && !loading) {
       login(groupId, cookie)
     }
   }
+
+  // Also clear the product classification cache on reset
+  const handleReset = () => {
+    localStorage.removeItem('roblox_asset_types_cache');
+    resetData();
+  };
+
+  // Also clear the product classification cache on logout
+  const handleLogout = () => {
+    localStorage.removeItem('roblox_asset_types_cache');
+    logout();
+  };
 
   return (
     <div
@@ -83,7 +100,7 @@ function App(): React.JSX.Element {
                 borderRadius: '32px',
                 textAlign: 'center',
                 border: '1px solid rgba(255,255,255,0.08)',
-                boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.5)' // YENİ GELİŞTİRME: Derinlik hissi eklendi
+                boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.5)'
               }}
             >
               <div style={{ marginBottom: '40px' }}>
@@ -123,7 +140,7 @@ function App(): React.JSX.Element {
                     WebkitTextFillColor: 'transparent'
                   }}
                 >
-                  Yönetim Paneli
+                  Management Dashboard
                 </motion.h1>
 
                 <motion.p
@@ -135,7 +152,7 @@ function App(): React.JSX.Element {
                     fontSize: '14px'
                   }}
                 >
-                  Roblox finansal verilerine güvenle erişin.
+                  Access your Roblox financial data securely.
                 </motion.p>
               </div>
 
@@ -166,8 +183,8 @@ function App(): React.JSX.Element {
 
                   <input
                     type="text"
-                    placeholder="Grup ID"
-                    value={groupId || ''} // YENİ FİX: React uncontrolled to controlled input hatasını engeller
+                    placeholder="Group ID"
+                    value={groupId || ''}
                     onChange={e =>
                       setGroupId(e.target.value)
                     }
@@ -186,7 +203,7 @@ function App(): React.JSX.Element {
                       color: 'white',
                       fontSize: '14px',
                       transition:
-                        'border-color 0.2s, box-shadow 0.2s', // YENİ GELİŞTİRME: Focus animasyonu yumuşatıldı
+                        'border-color 0.2s, box-shadow 0.2s',
                       outline: 'none'
                     }}
                     onFocus={e => {
@@ -220,7 +237,7 @@ function App(): React.JSX.Element {
                   <input
                     type="password"
                     placeholder="Cookie (.ROBLOSECURITY)"
-                    value={cookie || ''} // YENİ FİX: React uncontrolled to controlled input hatasını engeller
+                    value={cookie || ''}
                     onChange={e =>
                       setCookie(e.target.value)
                     }
@@ -238,7 +255,7 @@ function App(): React.JSX.Element {
                       color: 'white',
                       fontSize: '14px',
                       transition:
-                        'border-color 0.2s, box-shadow 0.2s', // YENİ GELİŞTİRME: Focus animasyonu yumuşatıldı
+                        'border-color 0.2s, box-shadow 0.2s',
                       outline: 'none'
                     }}
                     onFocus={e => {
@@ -261,7 +278,7 @@ function App(): React.JSX.Element {
                     boxShadow:
                       '0 0 20px rgba(99, 102, 241, 0.6)'
                   }}
-                  whileTap={loading ? {} : { scale: 0.98 }} // YENİ FİX: Yüklenirken tıklama animasyonunu kapat
+                  whileTap={loading ? {} : { scale: 0.98 }}
                   onClick={() =>
                     login(groupId, cookie)
                   }
@@ -274,8 +291,8 @@ function App(): React.JSX.Element {
                     background: '#6366f1',
                     color: 'white',
                     fontWeight: 'bold',
-                    cursor: loading ? 'not-allowed' : 'pointer', // YENİ GELİŞTİRME: Yüklenirken imleci değiştir
-                    opacity: loading ? 0.7 : 1, // YENİ GELİŞTİRME: Yüklenirken soluklaştır
+                    cursor: loading ? 'not-allowed' : 'pointer',
+                    opacity: loading ? 0.7 : 1,
                     fontSize: '15px',
                     display: 'flex',
                     justifyContent: 'center',
@@ -287,7 +304,6 @@ function App(): React.JSX.Element {
                   }}
                 >
                   {loading ? (
-                    // YENİ FİX: CSS bağımlı (.spin) yapı kaldırılıp Framer Motion ile pürüzsüzleştirildi
                     <motion.div
                       animate={{ rotate: 360 }}
                       transition={{ repeat: Infinity, duration: 1, ease: "linear" }}
@@ -297,7 +313,7 @@ function App(): React.JSX.Element {
                     </motion.div>
                   ) : (
                     <>
-                      Bağlan <ChevronRight size={18} />
+                      Connect <ChevronRight size={18} />
                     </>
                   )}
                 </motion.button>
@@ -346,7 +362,6 @@ function App(): React.JSX.Element {
                 <motion.div
                   initial={{ opacity: 0, y: -5 }}
                   animate={{ opacity: 1, y: 0 }}
-                  // YENİ GELİŞTİRME: Metin gösterilirken nefes alma (pulse) efekti
                   transition={{ 
                     y: { duration: 0.2 },
                     opacity: { duration: 0.8, repeat: Infinity, repeatType: "reverse" } 
@@ -380,10 +395,12 @@ function App(): React.JSX.Element {
           >
             <Sidebar
               onRefresh={refresh}
-              onReset={resetData}
-              onLogout={logout}
+              onReset={handleReset}
+              onLogout={handleLogout}
               loading={loading}
               timer={timer}
+              activeTab={activeTab}
+              setActiveTab={setActiveTab as any}
             />
 
             <div
@@ -393,10 +410,16 @@ function App(): React.JSX.Element {
                 position: 'relative'
               }}
             >
-              <Dashboard
-                transactions={transactions}
-                stats={stats}
-              />
+              {activeTab === 'dashboard' ? (
+                <Dashboard
+                  transactions={transactions}
+                  stats={stats}
+                />
+              ) : activeTab === 'products' ? (
+                <Products transactions={transactions} />
+              ) : (
+                <AgentDashboard />
+              )}
             </div>
           </motion.div>
         )}

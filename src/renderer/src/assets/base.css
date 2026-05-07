@@ -10,12 +10,12 @@
   --text-muted: #9ca3af;
 }
 
-/* YENİ FİX: Tüm elementlerde layout kaymalarını ve genişlik taşmalarını engeller */
+/* Prevent layout shifts and width overflow across all elements */
 *, *::before, *::after {
   box-sizing: border-box;
 }
 
-/* YENİ FİX: Sayfa içi yönlendirmelerde ve genel yapıda yumuşak kaydırma */
+/* Enable smooth scrolling across the app */
 html {
   scroll-behavior: smooth;
 }
@@ -28,35 +28,35 @@ body {
   color: var(--text-main);
   overflow: hidden;
   
-  /* YENİ FİX: Metin renderlamasını optimize eder, fontların pürüzsüz ve Premium görünmesini sağlar */
+  /* Improve text rendering for smoother typography */
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   
-  /* Premium Arka Plan Işığı */
+  /* Premium ambient background glow */
   background-image: 
     radial-gradient(circle at 15% 50%, rgba(99, 102, 241, 0.08) 0%, transparent 25%),
     radial-gradient(circle at 85% 30%, rgba(16, 185, 129, 0.05) 0%, transparent 25%);
     
-  /* YENİ EKLENTİ: Arka plan ışıklarına çok yavaş ve şık bir ortam nefesi (ambient pulse) efekti */
+  /* Slow ambient pulse for the background lighting */
   animation: ambientLightPulse 12s ease-in-out infinite alternate;
 }
 
-/* YENİ EKLENTİ: Arka plan ışığı animasyon keyframeleri */
+/* Background light animation keyframes */
 @keyframes ambientLightPulse {
   0% { opacity: 0.8; background-size: 100% 100%; }
   100% { opacity: 1; background-size: 110% 110%; }
 }
 
-/* Scrollbar Gizleme (Sadece işlev kalsın) */
+/* Minimal scrollbar styling */
 ::-webkit-scrollbar { 
   width: 6px; 
-  height: 6px; /* YENİ FİX: Yatay kaydırma durumları için eksik olan height parametresi eklendi */ 
+  height: 6px; /* Add missing height for horizontal scrolling */
 }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { 
   background: rgba(255, 255, 255, 0.1); 
   border-radius: 10px; 
-  /* YENİ EKLENTİ: Scrollbar etkileşiminde (hover) aniden değil, yumuşak renk geçişi */
+  /* Smooth color transition on scrollbar hover */
   transition: background-color 0.3s ease; 
 }
 ::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.2); }
@@ -68,32 +68,32 @@ body {
 }
 .no-drag { -webkit-app-region: no-drag; }
 
-/* Glass Panel Efekti */
+/* Glass panel effect */
 .glass {
   background: var(--bg-panel);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
   border: 1px solid var(--border-color);
   box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
-  /* YENİ EKLENTİ: Glass paneller için boyut, renk veya hover değişimlerinde pürüzsüz akıcılık */
+  /* Smooth transitions for glass panels */
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-/* input ve button reset */
+/* Input and button reset */
 input, button { 
   outline: none; 
   font-family: 'Inter', sans-serif; 
-  /* YENİ EKLENTİ: Focus, hover ve active durumları için temel akıcılık animasyonu */
+  /* Base transition for focus, hover, and active states */
   transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-/* YENİ FİX: Inputlara tıklandığında gelen varsayılan browser çizgisini iptal edip şık bir glow efekti ekler */
+/* Replace the default browser focus ring with a glow effect */
 input:focus {
   border-color: var(--primary);
   box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.2);
 }
 
-/* YENİ EKLENTİ: Butonlara tıklanınca içeri çökme (Tactile feedback) hissi vererek tokluğu artırır */
+/* Add tactile feedback when buttons are pressed */
 button:active:not(:disabled) {
   transform: scale(0.97);
 }

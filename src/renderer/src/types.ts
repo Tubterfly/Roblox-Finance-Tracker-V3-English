@@ -1,68 +1,68 @@
 // src/renderer/src/types.ts
 
 // ==========================================
-// 1. ROBLOX API VERİ MODELLERİ
+// 1. ROBLOX API DATA MODELS
 // ==========================================
 
-// API'den gelen tekil işlem (Satış) verisi
+// A single transaction record returned by the API
 export interface Transaction {
   id: number;
-  idHash: string; // YENİ FİX: Roblox API'nin sıfırlanan ID'lerine karşı benzersiz kimlik (useRobloxData'daki idHash kullanımı için)
-  created: string; // ISO Tarih Formatı (Örn: 2024-02-14T15:30:00Z)
+  idHash: string; // Stable fallback identity when Roblox resets transaction IDs
+  created: string; // ISO date format, for example: 2024-02-14T15:30:00Z
   isPending: boolean;
   agent: {
     id: number;
-    type: 'User' | 'Group' | string; // Satın alan kişi tipi
-    name: string; // Satın alanın adı
+    type: 'User' | 'Group' | string; // Buyer entity type
+    name: string; // Buyer name
   };
   details: {
     id: number;
-    name: string; // Ürün adı
-    type: 'Asset' | 'GamePass' | 'DeveloperProduct' | string; // Ürün tipi
+    name: string; // Product name
+    type: 'Asset' | 'GamePass' | 'DeveloperProduct' | string; // Product type
   };
-  currency?: { // YENİ FİX: API'den eksik veri gelme ihtimaline karşı opsiyonel yapıldı (Çökmeleri önler)
-    amount?: number; // Satış tutarı
+  currency?: { // Optional to guard against incomplete API responses
+    amount?: number; // Sale amount
     type?: 'Robux' | string;
   };
 }
 
-// API'den gelen Grup İstatistikleri (Kasa ve Bekleyen)
+// Group-level balance statistics from the API
 export interface Stats {
-  robux: number;       // Mevcut bakiye
-  pendingRobux: number; // Bekleyen (Pending) bakiye
+  robux: number; // Current balance
+  pendingRobux: number; // Pending balance
 }
 
 // ==========================================
-// 2. FRONTEND (UYGULAMA İÇİ) MODELLERİ
+// 2. FRONTEND APP MODELS
 // ==========================================
 
-// Ham verinin işlenmiş hali (Dashboard'da gösterim için)
+// Processed transaction shape used by the dashboard UI
 export interface ProcessedTransaction extends Transaction {
-  timestamp: number; // Sıralama yapmak için milisaniye cinsinden tarih
-  dateStr: string;   // Ekrana basılacak tarih (Örn: "14 Şub")
-  timeStr: string;   // Ekrana basılacak saat (Örn: "15:30")
+  timestamp: number; // Millisecond timestamp used for sorting
+  dateStr: string; // Formatted date label shown in the UI
+  timeStr: string; // Formatted time label shown in the UI
 }
 
-// Grafik (Chart) için veri noktası yapısı
+// Chart data point structure
 export interface ChartDataPoint {
-  name: string;     // X Ekseni etiketi (Saat veya Gün)
-  robux: number;    // Y Ekseni değeri (Toplam Satış)
-  sortTime: number; // Grafiğin doğru sıralanması için zaman damgası
+  name: string; // X-axis label (hour or day)
+  robux: number; // Y-axis value (total sales)
+  sortTime: number; // Timestamp used to keep chart ordering stable
 }
 
-// Filtreleme Seçenekleri (String Literal Type)
+// Supported filter options
 export type FilterType = 'today' | 'yesterday' | 'this_month' | '7' | '30' | 'all';
 
 // ==========================================
-// 3. ELECTRON BRIDGE (KÖPRÜ) TANIMLARI
+// 3. ELECTRON BRIDGE TYPES
 // ==========================================
 
-// Preload.js üzerinden gelen window.robloxAPI yapısı
+// Shape of window.robloxAPI exposed by preload
 export interface IElectronAPI {
-  // YENİ EKLENDİ: Windows Yerel Bildirim Köprüsü
+  // Native Windows notification bridge
   sendNativeNotification: (params: { title: string; body: string }) => Promise<boolean>;
 
-  // Geçmiş işlemleri çeker
+  // Fetch transaction history
   getTransactions: (
     groupId: string, 
     cookie: string, 
@@ -70,14 +70,14 @@ export interface IElectronAPI {
   ) => Promise<{ 
     success: boolean; 
     data?: {
-      data: Transaction[];      // İşlem listesi
-      nextPageCursor: string | null; // Sonraki sayfa kodu
+      data: Transaction[]; // Transaction list
+      nextPageCursor: string | null; // Cursor for the next page
     }; 
     error?: string; 
     status?: number; 
   }>;
 
-  // Grup istatistiklerini (Bakiye) çeker
+  // Fetch group balance statistics
   getStats: (
     groupId: string, 
     cookie: string
@@ -87,12 +87,21 @@ export interface IElectronAPI {
     error?: string 
   }>;
 
-  // Veri Kaydetme (Electron Store)
+  getThumbnails: (
+    endpoint: 'assets' | 'game-passes' | 'developer-products',
+    ids: number[]
+  ) => Promise<{
+    success: boolean;
+    data?: Array<{ targetId: number; imageUrl?: string | null }>;
+    error?: string;
+  }>;
+
+  // Persist data to Electron Store
   setStore: (key: string, value: any) => Promise<boolean>;
   
-  // Veri Okuma
+  // Read data from Electron Store
   getStore: (key: string) => Promise<any>;
   
-  // Veri Silme
+  // Delete data from Electron Store
   deleteStore: (key: string) => Promise<boolean>;
 }
